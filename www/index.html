@@ -287,16 +287,16 @@ $("t-users").onclick=function(){$("dictView").classList.add("hide");$("t-dict").
 var ac=null;
 function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}}
 document.addEventListener("click",unlock);
-function askAlerts(){unlock();try{var L=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(L)L.requestPermissions()}catch(e){}try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
+function askAlerts(){unlock();try{var L=plug("LocalNotifications");if(L)L.requestPermissions()}catch(e){}try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
 function beep(urgent){try{if(!ac)return;var n=urgent?6:3,comp=ac.createDynamicsCompressor();comp.connect(ac.destination);
  for(var i=0;i<n;i++){var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.32;o.type="square";o.frequency.value=(i%2)?1175:880;o.connect(g);g.connect(comp);g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+.22);g.gain.linearRampToValueAtTime(0,t+.28);o.start(t);o.stop(t+.3)}}catch(e){}}
-function vibe(urgent){try{var H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
+function vibe(urgent){try{var H=plug("Haptics");
  if(H&&H.vibrate){H.vibrate({duration:urgent?1500:800});return}
  if(navigator.vibrate)navigator.vibrate(urgent?[600,200,600,200,600,200,600]:[500,200,500,200,500])}catch(e){}}
 function notify(title,body,urgent){
  toast(title+" – "+body,6000);beep(urgent);
  vibe(urgent);
- try{var LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+ try{var LN=plug("LocalNotifications");
   if(LN)LN.schedule({notifications:[{id:Date.now()%2147483647,title:title,body:body}]});
   else if("Notification" in window&&Notification.permission==="granted")new Notification(title,{body:body})}catch(e){}}
 function applyRemote(no){
@@ -429,12 +429,17 @@ function localAuth(){
    if(!ex||ex.pin!==h){err.textContent="Name or PIN is incorrect.";return}
    enter(ex)}
  })};
-function regPush(){try{var PN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;if(!PN||!sb)return;
- if(!regPush.on){regPush.on=1;
-  if(PN.createChannel)PN.createChannel({id:"orders",name:"Material orders",importance:5,visibility:1,sound:"default",vibration:true});
-  PN.addListener("registration",function(t){regPush.tok=t.value;sb.rpc("register_device",{p_token:t.value})});
-  PN.addListener("pushNotificationReceived",function(){sync()})}
- PN.requestPermissions().then(function(r){if(r.receive==="granted")PN.register()})}catch(e){}}
+function plug(n){var C=window.Capacitor;if(!C||!(C.isNativePlatform&&C.isNativePlatform()))return null;
+ try{return(C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch(e){return null}}
+function regPush(){var PN=plug("PushNotifications");if(!PN||!sb)return;
+ try{
+  if(!regPush.on){regPush.on=1;
+   if(PN.createChannel){var cp=PN.createChannel({id:"orders",name:"Material orders",importance:5,visibility:1,sound:"default",vibration:true});if(cp&&cp.catch)cp.catch(function(){})}
+   PN.addListener("registration",function(t){regPush.tok=t.value;sb.rpc("register_device",{p_token:t.value}).then(function(r){toast(r.error?"Alerts not enabled: "+r.error.message:"Alerts enabled on this phone",4000)})});
+   PN.addListener("registrationError",function(e){toast("Alerts error: "+String(e&&e.error||"unknown"),8000)});
+   PN.addListener("pushNotificationReceived",function(){sync()})}
+  PN.requestPermissions().then(function(r){if(r.receive==="granted")PN.register();else toast("Allow notifications for this app in Android settings to get alerts.",8000)}).catch(function(e){toast("Alerts error: "+String(e&&e.message||e),8000)})
+ }catch(e){toast("Alerts error: "+String(e&&e.message||e),8000)}}
 function enter(u){me=u;try{localStorage.setItem(KEY+"-me",u.id)}catch(e){}
  $("auth").classList.add("hide");$("pin").value="";cart={};
  var op=u.role==="operator";
