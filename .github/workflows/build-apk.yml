@@ -1,4 +1,5 @@
 name: Build Android APK
+
 on:
   workflow_dispatch:
   push:
@@ -11,71 +12,6 @@ jobs:
       GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Check secrets
-        run: |
-          for v in GOOGLE_SERVICES_JSON SUPABASE_URL SUPABASE_ANON_KEY; do
-            if [ -z "${!v}" ]; then echo "Missing secret: $v"; exit 1; fi
-          done
-
-      - name: Install packages
-        run: npm install
-
-      - name: Put Supabase details into the app
-        run: |
-          npm run copy-libs
-          python3 - <<'PY'
-          import os
-          p = "www/index.html"
-          s = open(p, encoding="utf-8").read()
-          old = 'var SB_URL="",SB_KEY="";'
-          assert old in s, "SB_URL line not found in www/index.html"
-          new = 'var SB_URL="%s",SB_KEY="%s";' % (os.environ["SUPABASE_URL"].strip(), os.environ["SUPABASE_ANON_KEY"].strip())
-          open(p, "w", encoding="utf-8").write(s.replace(old, new))
-          PY
-
-      - name: Use the package name from google-services.json
-        run: |
-          PKG=$(printf '%s' "$GOOGLE_SERVICES_JSON" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).client[0].client_info.android_client_info.package_name))")
-          echo "Package name: $PKG"
-          node -e "const f=require('fs');const c=JSON.parse(f.readFileSync('capacitor.config.json'));c.appId=process.argv[1];f.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2))" "$PKG"
-
-      - name: Create the Android project
-        run: |
-          npx cap add android
-          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
-          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application#' android/app/src/main/AndroidManifest.xml
-          python3 - <<'PY'
-          p = "android/app/build.gradle"
-          s = open(p).read()
-          block = '''android {
-              signingConfigs {
-                  debug {
-                      storeFile file("../../release.keystore")
-                      storePassword "materialordering"
-                      keyAlias "mh"
-                      keyPassword "materialordering"
-                  }
-              }
-          '''
-          assert "android {" in s
-          open(p, "w").write(s.replace("android {", block, 1))
-          PY
-          npx cap sync android
-
-      
-jobs:
-  build:
-    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
@@ -86,17 +22,106 @@ jobs:
         with:
           node-version: 20
 
-      - name: App icon
-        run: |
-          if [ -f assets/icon.png ]; then
-            npm install --no-save @capacitor/assets
-            npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#0b2d6b' || echo "Icon step skipped"
-          else
-            echo "No assets/icon.png found, using the default icon"
-          fi
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-      - name: Add alert sound
+      - name: Check secrets
         run: |
+          for v in GOOGLE_SERVICES_JSON SUPABASE_URL SUPABASE_ANON_KEY; do
+            if [ -z "${!v}" ]; then
+              echo "Missing secret: $v"
+              exit 1
+            fi
+          done
+
+      - name: Install packages
+        run: npm install
+
+      - name: Inject Supabase config
+        run: |
+          npm run copy-libs
+          python3 - <<'PY'
+          import json, os, re
+
+          p = "www/index.html"
+          with open(p, encoding="utf-8") as f:
+              s = f.read()
+
+          url_val = json.dumps(os.environ["SUPABASE_URL"].strip())
+          key_val = json.dumps(os.environ["SUPABASE_ANON_KEY"].strip())
+          pattern = r'var\s+SB_URL\s*=\s*["\'].*?["\']\s*,\s*SB_KEY\s*=\s*["\'].*?["\']\s*;'
+          replacement = f'var SB_URL={url_val},SB_KEY={key_val};'
+          new_s, count = re.subn(pattern, replacement, s, count=1)
+          assert count == 1, "SB_URL / SB_KEY assignment not found in www/index.html"
+
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(new_s)
+          PY
+
+      - name: Sync package name from google-services.json
+        run: |
+          PKG=$(printf '%s' "$GOOGLE_SERVICES_JSON" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).client[0].client_info.android_client_info.package_name))")
+          echo "Package name: $PKG"
+          node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));c.appId=process.argv[1];fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2))" "$PKG"
+
+      - name: Create Android project and configure resources
+        run: |
+          npx cap add android
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          ns = "http://schemas.android.com/apk/res/android"
+          ET.register_namespace("android", ns)
+          tree = ET.parse(manifest_path)
+          root = tree.getroot()
+
+          required_perms = [
+              "android.permission.CAMERA",
+              "android.permission.VIBRATE",
+              "android.permission.POST_NOTIFICATIONS",
+          ]
+          existing = {
+              el.attrib.get(f"{{{ns}}}name")
+              for el in root.findall("uses-permission")
+          }
+          insert_idx = 0
+          for perm in required_perms:
+              if perm not in existing:
+                  elem = ET.Element("uses-permission", {f"{{{ns}}}name": perm})
+                  root.insert(insert_idx, elem)
+                  insert_idx += 1
+
+          tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+          PY
+
+          python3 - <<'PY'
+          p = "android/app/build.gradle"
+          with open(p, encoding="utf-8") as f:
+              s = f.read()
+
+          signing_snippet = '''
+          signingConfigs {
+              debug {
+                  storeFile file("../../release.keystore")
+                  storePassword "materialordering"
+                  keyAlias "mh"
+                  keyPassword "materialordering"
+              }
+          }
+          '''
+          if 'storeFile file("../../release.keystore")' not in s:
+              assert "buildTypes {" in s, "buildTypes block not found in build.gradle"
+              s = s.replace("buildTypes {", signing_snippet + "\n    buildTypes {", 1)
+              with open(p, "w", encoding="utf-8") as f:
+                  f.write(s)
+          PY
+
           mkdir -p android/app/src/main/res/raw
           python3 - <<'PY'
           import wave, struct, math
@@ -111,21 +136,30 @@ jobs:
           for _ in range(4):
               tone(880, 0.25)
               tone(1175, 0.25)
-          w = wave.open("android/app/src/main/res/raw/alert.wav", "wb")
-          w.setnchannels(1)
-          w.setsampwidth(2)
-          w.setframerate(rate)
-          w.writeframes(bytes(frames))
-          w.close()
+          with wave.open("android/app/src/main/res/raw/alert.wav", "wb") as w:
+              w.setnchannels(1)
+              w.setsampwidth(2)
+              w.setframerate(rate)
+              w.writeframes(bytes(frames))
           PY
-          
+
+          if [ -f assets/icon.png ]; then
+            npm install --no-save @capacitor/assets
+            npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#0b2d6b' || echo "Icon step skipped"
+          else
+            echo "No assets/icon.png found, using the default icon"
+          fi
+
+          npx cap sync android
+
       - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
           name: material-ordering-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
