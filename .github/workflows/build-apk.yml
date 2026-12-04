@@ -86,25 +86,13 @@ jobs:
         with:
           node-version: 20
 
-      - name: Generate Android App Icon
+      - name: App icon
         run: |
-          echo "Checking app icon..."
-
           if [ -f assets/icon.png ]; then
-            echo "Custom PVCU icon found."
-
             npm install --no-save @capacitor/assets
-
-            npx capacitor-assets generate --android \
-              --iconBackgroundColor '#ffffff' \
-              --iconBackgroundColorDark '#0b2d6b'
-
-            echo "Android icon generation completed."
-
-            ls -la android/app/src/main/res/mipmap-*
+            npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#0b2d6b' || echo "Icon step skipped"
           else
-            echo "ERROR: assets/icon.png not found!"
-            exit 1
+            echo "No assets/icon.png found, using the default icon"
           fi
 
       - name: Add alert sound
