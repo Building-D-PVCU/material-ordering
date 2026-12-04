@@ -71,7 +71,31 @@ jobs:
           open(p, "w").write(s.replace("android {", block, 1))
           PY
           npx cap sync android
-
+          
+      - name: Add alert sound
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          python3 - <<'PY'
+          import wave, struct, math
+          rate = 22050
+          frames = bytearray()
+          def tone(freq, secs):
+              n = int(rate * secs)
+              for i in range(n):
+                  v = 1.0 if math.sin(2 * math.pi * freq * i / rate) >= 0 else -1.0
+                  fade = min(1.0, i / 200, (n - i) / 200)
+                  frames.extend(struct.pack("<h", int(v * 30000 * fade)))
+          for _ in range(4):
+              tone(880, 0.25)
+              tone(1175, 0.25)
+          w = wave.open("android/app/src/main/res/raw/alert.wav", "wb")
+          w.setnchannels(1)
+          w.setsampwidth(2)
+          w.setframerate(rate)
+          w.writeframes(bytes(frames))
+          w.close()
+          PY
+          
       - name: Build APK
         working-directory: android
         run: |
