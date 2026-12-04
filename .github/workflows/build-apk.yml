@@ -72,15 +72,41 @@ jobs:
           PY
           npx cap sync android
 
-      - name: App icon
+      
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Generate Android App Icon
         run: |
-          if [ -f assets/icon-only.png ]; then
+          echo "Checking app icon..."
+
+          if [ -f assets/icon.png ]; then
+            echo "Custom PVCU icon found."
+
             npm install --no-save @capacitor/assets
-            npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#0b2d6b' || echo "Icon step skipped"
+
+            npx capacitor-assets generate --android \
+              --iconBackgroundColor '#ffffff' \
+              --iconBackgroundColorDark '#0b2d6b'
+
+            echo "Android icon generation completed."
+
+            ls -la android/app/src/main/res/mipmap-*
           else
-            echo "No assets/icon-only.png found, using the default icon"
+            echo "ERROR: assets/icon.png not found!"
+            exit 1
           fi
-          
+
       - name: Add alert sound
         run: |
           mkdir -p android/app/src/main/res/raw
