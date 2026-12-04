@@ -71,6 +71,15 @@ jobs:
           open(p, "w").write(s.replace("android {", block, 1))
           PY
           npx cap sync android
+
+      - name: App icon
+        run: |
+          if [ -f assets/icon-only.png ]; then
+            npm install --no-save @capacitor/assets
+            npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#0b2d6b' || echo "Icon step skipped"
+          else
+            echo "No assets/icon-only.png found, using the default icon"
+          fi
           
       - name: Add alert sound
         run: |
