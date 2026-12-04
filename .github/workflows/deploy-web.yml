@@ -1,0 +1,53 @@
+name: Deploy website
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check secrets
+        run: |
+          for v in SUPABASE_URL SUPABASE_ANON_KEY; do
+            if [ -z "${!v}" ]; then echo "Missing secret: $v"; exit 1; fi
+          done
+      - run: npm install
+      - name: Prepare site
+        run: |
+          npm run copy-libs
+          python3 - <<'PY'
+          import os
+          p = "www/index.html"
+          s = open(p, encoding="utf-8").read()
+          old = 'var SB_URL="",SB_KEY="";'
+          assert old in s, "SB_URL line not found in www/index.html"
+          new = 'var SB_URL="%s",SB_KEY="%s";' % (os.environ["SUPABASE_URL"].strip(), os.environ["SUPABASE_ANON_KEY"].strip())
+          open(p, "w", encoding="utf-8").write(s.replace(old, new))
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deployment
+        uses: actions/deploy-pages@v4
