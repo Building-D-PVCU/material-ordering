@@ -124,6 +124,8 @@ nav button{font-size:12px}
 .drow label{flex:1;font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
 .drow input{padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;color:var(--ink)}
 #qtabs{margin:2px 0 10px}
+html,body{overscroll-behavior-y:contain}
+#ptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:50%;margin-left:-70px;width:140px;text-align:center;background:var(--ink);color:#fff;padding:6px 0;border-radius:16px;font-size:12px;z-index:4;transform:translateY(-80px);transition:transform .15s}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 </head>
@@ -223,8 +225,19 @@ function renderDict(){var q=$("dq").value.trim().toLowerCase(),el=$("dlist");
  var m=stock.filter(function(s){return String(s.sku).toLowerCase().indexOf(q)>-1||String(s.name||"").toLowerCase().indexOf(q)>-1});
  m.sort(function(a,b){var x=String(a.sku).toLowerCase(),y=String(b.sku).toLowerCase();return(x.indexOf(q)===0?0:1)-(y.indexOf(q)===0?0:1)||x.localeCompare(y)});
  el.innerHTML=m.length?m.slice(0,50).map(function(s){return '<div class="item"><div class="info"><b class="pn">'+esc(s.sku)+'</b><span class="ds">'+esc(s.name)+'</span><span class="sub">'+esc([s.cat,s.unit,s.area?areaLabel(s.area):""].filter(Boolean).join(" · "))+'</span>'+(s.remark?'<span class="remark">'+esc(s.remark)+'</span>':'')+'</div></div>'}).join("")+(m.length>50?'<p class="empty">Showing the first 50 of '+m.length+'. Type more to narrow down.</p>':''):'<p class="empty">No part found.</p>'}
+var rp=null;
 function renderUsers(){if(!me||me.role!=="admin")return;
-  $("ulist").innerHTML=users.length?users.map(function(u){return '<div class="item"><div class="info"><b>'+esc(u.name)+'</b><span class="sub">'+roleLabel(u.role)+'</span></div></div>'}).join("")+'<p class="empty">Add, edit or deactivate users in the Users tab of your Google Sheet.</p>':'<p class="empty">No users yet.</p>'}
+ if(rp&&document.activeElement&&document.activeElement.id==="rp-pin")return;
+ $("ulist").innerHTML=users.length?users.map(function(u){return '<div class="item"><div class="info"><b>'+esc(u.name)+'</b><span class="sub">'+roleLabel(u.role)+'</span></div>'+
+  (rp===u.id?'<div class="step"><input class="qin" id="rp-pin" type="password" inputmode="numeric" maxlength="6" placeholder="6 digits" aria-label="New PIN"><button data-rps="'+esc(u.id)+'" aria-label="Save">✓</button><button data-rpc="1" aria-label="Cancel">✕</button></div>':'<button class="add" data-rp="'+esc(u.id)+'">Reset PIN</button>')+'</div>'}).join(""):'<p class="empty">No users yet.</p>'}
+document.addEventListener("click",function(e){var d=e.target.dataset;if(!d)return;
+ if(d.rp){rp=d.rp;renderUsers();var i=$("rp-pin");if(i)i.focus()}
+ else if(d.rpc){rp=null;renderUsers()}
+ else if(d.rps){var pin=($("rp-pin")||{}).value||"";if(!/^\d{6}$/.test(pin)){toast("PIN must be 6 digits.");return}
+  toast("Resetting PIN…");
+  sb.functions.invoke("reset-pin",{body:{user_id:d.rps,new_pin:pin}}).then(function(r){
+   if(!r.error){rp=null;renderUsers();toast("PIN reset. Tell the user their new PIN.",5000);return}
+   var c=r.error.context;return(c&&c.json?c.json().then(function(j){return j.error},function(){return null}):Promise.resolve(null)).then(function(m){toast("Could not reset PIN: "+(m||r.error.message),7000)})})}});
 function itemRows(o){var rows=function(items){return items.map(function(i){return '<div class="ln"><div><span class="pn">'+esc(i.sku)+'</span></div><div class="qt">'+Number(i.n).toLocaleString()+' '+esc(i.unit)+'</div></div>'}).join("")};
  if(isStaff()||!o.areas||!Object.keys(o.areas).length)return rows(o.items);
  return Object.keys(o.areas).sort().map(function(a){var st=o.areas[a];return '<div class="ah"><b>'+areaLabel(a)+'</b>'+(st.by?'<span class="sub">'+esc(st.by)+'</span>':'')+'<span class="st s-'+st.status+'">'+st.status+'</span></div>'+rows(o.items.filter(function(i){return i.area===a}))}).join("")}
@@ -335,8 +348,8 @@ function loadSB(){return new Promise(function(res,rej){if(window.supabase)return
  var src=["supabase.js","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"],i=0;
  (function next(){if(i>=src.length)return rej();var sc=document.createElement("script");sc.src=src[i++];
   sc.onload=function(){if(window.supabase)res();else next()};sc.onerror=next;document.head.appendChild(sc)})()})}
-function loadProfile(){return sb.auth.getUser().then(function(r){var u=r.data&&r.data.user;if(!u)return null;
- return sb.from("profiles").select("*").eq("id",u.id).single().then(function(p){var d=p.data;if(p.error&&!d)throw new Error("Profile: "+p.error.message);
+function loadProfile(){return sb.auth.getSession().then(function(r){var ss=r.data&&r.data.session;if(!ss)return null;
+ return sb.from("profiles").select("*").eq("id",ss.user.id).single().then(function(p){var d=p.data;if(p.error&&!d)throw new Error("Profile: "+p.error.message);
   if(!d||!d.active){sb.auth.signOut();return null}return{id:d.id,name:d.name,role:d.role,line:""}})})}
 function checkSB(base){return fetch(base+"/auth/v1/settings",{headers:{apikey:SB_KEY}}).then(function(r){if(r.status===401||r.status===403)throw new Error("key");return r.json()}).then(function(j){
  var e=$("autherr");
@@ -349,10 +362,14 @@ function startSB(){return loadSB().then(function(){
  sb=supabase.createClient(base,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
  sb.channel("orders-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},function(){sync()}).subscribe();
  return sb.auth.getSession()}).then(function(r){
- if(r.data&&r.data.session)return loadProfile().then(function(u){if(u)enter(u)}).catch(function(e){$("autherr").textContent=String(e&&e.message||e)})})}
+ var ss=r.data&&r.data.session,cp=null;try{cp=JSON.parse(localStorage.getItem(KEY+"-profile")||"null")}catch(e){}
+ if(!ss)return;
+ if(cp&&cp.id===ss.user.id)enter(cp);
+ return loadProfile().then(function(u){if(u){if(!cp||cp.role!==u.role||cp.name!==u.name)enter(u)}else if(cp)$("logout").onclick()})
+  .catch(function(e){if(!cp)$("autherr").textContent=String(e&&e.message||e)})})}
 function sync(){if(!sb||!me)return Promise.resolve();
  return Promise.all([sb.from("materials").select("*").eq("active",true).order("part_number"),sb.from("lines").select("name").eq("active",true).order("name"),fetchOrders(),
-  me.role==="admin"?sb.from("profiles").select("name,role,active").eq("active",true).order("name"):Promise.resolve(null)]).then(function(a){
+  me.role==="admin"?sb.from("profiles").select("id,name,role,active").eq("active",true).order("name"):Promise.resolve(null)]).then(function(a){
   if(a[0].error||a[1].error)throw (a[0].error||a[1].error);sync.last="";
   stock=a[0].data.map(function(m){return{sku:m.part_number,name:m.description,cat:m.type,unit:m.unit,remark:m.remark,area:m.area}});
   locs=a[1].data.map(function(l){return l.name});
@@ -394,6 +411,18 @@ function startScan(){
  }).catch(function(e){stopScan();toast(e&&e.name==="NotAllowedError"?"Camera permission was denied.":"Scanning is not available here. Type the part number instead.")})}
 var scanTo="q";
 $("scan").onclick=function(){scanTo="q";startScan()};$("dscan").onclick=function(){scanTo="dq";startScan()};$("scclose").onclick=stopScan;
+(function(){var ind=document.createElement("div");ind.id="ptr";ind.textContent="Pull to refresh";document.body.appendChild(ind);
+ var y0=0,x0=0,pulling=false,dist=0;
+ function blocked(){return !$("auth").classList.contains("hide")||!$("sheet").classList.contains("hide")||!$("scanner").classList.contains("hide")}
+ document.addEventListener("touchstart",function(e){pulling=false;if(e.touches.length!==1||window.scrollY>0||!me||blocked())return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;pulling=true;dist=0},{passive:true});
+ document.addEventListener("touchmove",function(e){if(!pulling)return;var t=e.touches[0],dy=t.clientY-y0;
+  if(dy<=0||Math.abs(t.clientX-x0)>dy){dist=0;ind.style.transform="";return}
+  dist=Math.min(dy*0.5,80);ind.style.transform="translateY("+dist+"px)";ind.textContent=dist>=60?"Release to refresh":"Pull to refresh"},{passive:true});
+ document.addEventListener("touchend",function(){if(!pulling)return;pulling=false;
+  if(dist>=60){ind.textContent="Refreshing…";ind.style.transform="translateY(60px)";
+   var done=function(){ind.style.transform="";ind.textContent="Pull to refresh"};Promise.resolve(sync()).then(done,done);setTimeout(done,8000)}
+  else ind.style.transform=""});
+ document.addEventListener("visibilitychange",function(){if(!document.hidden&&me)sync()})})();
 var mode="login";
 function hash(s){var b=new TextEncoder().encode("linepos:"+s);
  if(window.crypto&&crypto.subtle)return crypto.subtle.digest("SHA-256",b).then(function(d){return Array.from(new Uint8Array(d)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")});
@@ -434,13 +463,13 @@ function plug(n){var C=window.Capacitor;if(!C||!(C.isNativePlatform&&C.isNativeP
 function regPush(){var PN=plug("PushNotifications");if(!PN||!sb)return;
  try{
   if(!regPush.on){regPush.on=1;
-   if(PN.createChannel){var cp=PN.createChannel({id:"orders",name:"Material orders",importance:5,visibility:1,sound:"default",vibration:true});if(cp&&cp.catch)cp.catch(function(){})}
+   if(PN.createChannel){var cp=PN.createChannel({id:"orders2",name:"Material orders",importance:5,visibility:1,sound:"alert",vibration:true});if(cp&&cp.catch)cp.catch(function(){})}
    PN.addListener("registration",function(t){regPush.tok=t.value;sb.rpc("register_device",{p_token:t.value}).then(function(r){toast(r.error?"Alerts not enabled: "+r.error.message:"Alerts enabled on this phone",4000)})});
    PN.addListener("registrationError",function(e){toast("Alerts error: "+String(e&&e.error||"unknown"),8000)});
    PN.addListener("pushNotificationReceived",function(){sync()})}
   PN.requestPermissions().then(function(r){if(r.receive==="granted")PN.register();else toast("Allow notifications for this app in Android settings to get alerts.",8000)}).catch(function(e){toast("Alerts error: "+String(e&&e.message||e),8000)})
  }catch(e){toast("Alerts error: "+String(e&&e.message||e),8000)}}
-function enter(u){me=u;try{localStorage.setItem(KEY+"-me",u.id)}catch(e){}
+function enter(u){try{localStorage.setItem(KEY+"-profile",JSON.stringify({id:u.id,name:u.name,role:u.role,line:""}))}catch(e){}me=u;try{localStorage.setItem(KEY+"-me",u.id)}catch(e){}
  $("auth").classList.add("hide");$("pin").value="";cart={};
  var op=u.role==="operator";
  $("who").textContent=u.name+" · "+roleLabel(u.role);
@@ -448,7 +477,7 @@ function enter(u){me=u;try{localStorage.setItem(KEY+"-me",u.id)}catch(e){}
  $("qlabel").textContent=op?"My requests":u.role==="admin"?"All requests":"Transfer queue";$("t-users").classList.toggle("hide",u.role!=="admin");$("t-dict").classList.toggle("hide",u.role==="operator");
  
  setQ("open");show(!op);all();primed=false;sync();regPush()}
-$("logout").onclick=function(){if(sb){var tk=regPush.tok;regPush.tok=null;Promise.resolve(tk?sb.rpc("unregister_device",{p_token:tk}):0).then(function(){sb.auth.signOut()},function(){sb.auth.signOut()})}primed=false;orders=[];me=null;try{localStorage.removeItem(KEY+"-me")}catch(e){}
+$("logout").onclick=function(){try{localStorage.removeItem(KEY+"-profile")}catch(e){}if(sb){var tk=regPush.tok;regPush.tok=null;Promise.resolve(tk?sb.rpc("unregister_device",{p_token:tk}):0).then(function(){sb.auth.signOut()},function(){sb.auth.signOut()})}primed=false;orders=[];me=null;try{localStorage.removeItem(KEY+"-me")}catch(e){}
  $("auth").classList.remove("hide");$("sheet").classList.add("hide");$("uname").value="";setMode("login")};
 var sid=null;try{sid=localStorage.getItem(KEY+"-me")}catch(e){}
 var su=users.filter(function(u){return u.id===sid})[0];
