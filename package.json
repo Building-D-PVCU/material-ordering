@@ -10,9 +10,10 @@
     "@zxing/library": "0.21.3",
     "@capacitor/haptics": "^6.0.0",
     "@supabase/supabase-js": "2.45.4",
-    "@capacitor/push-notifications": "^6.0.0"
+    "@capacitor/push-notifications": "^6.0.0",
+    "@fontsource-variable/figtree": "^5.0.0"
   },
   "scripts": {
-    "copy-libs": "node -e \"var f=require('fs');f.copyFileSync('node_modules/@zxing/library/umd/index.min.js','www/zxing.min.js');f.copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','www/supabase.js')\""
+    "copy-libs": "node scripts/copy-libs.js"
   }
 }
