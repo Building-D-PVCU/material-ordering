@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b2d6b">
+<meta name="theme-color" content="#ffffff">
 <title>Material Ordering System</title>
 <style>
 :root{--bg:#fff;--panel:#fff;--ink:#0b1f3f;--mute:#5a6b85;--line:#d5dce8;--acc:#0b2d6b;--acc-ink:#fff;--hdr:#0b2d6b;--warn:#b45309;--ok:#1f7a4d;color-scheme:light;--nav:60px;
@@ -132,11 +132,70 @@ html,body{overscroll-behavior-y:contain}
 .sr{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:14px}
 .item .sr{width:auto;max-width:140px;flex:none}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* ===== new look ===== */
+@font-face{font-family:"Figtree";src:url("fonts/figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}
+:root{--bg:#ffffff;--panel:#ffffff;--ink:#222222;--mute:#717171;--line:#ebebeb;--acc:#0b2d6b;--acc-ink:#ffffff;--soft:#f7f7f7;--shadow:0 1px 2px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.06)}
+body{font-family:"Figtree",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+header{background:#fff;color:var(--ink);padding:12px 18px;border-bottom:1px solid var(--line);font-size:22px;font-weight:800;letter-spacing:-.02em}
+header .who{font-size:12px;font-weight:600;color:var(--mute);gap:8px}
+header .who #who{background:var(--soft);padding:6px 11px;border-radius:999px}
+header .x{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 13px;min-height:34px;font-size:12px;font-weight:700;background:#fff}
+.item,.order{border:0;border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;background:#fff}
+.item{margin-bottom:12px}
+.order{margin-bottom:14px}
+.order.o-Pending,.order.o-Picking,.order.o-Delivered{border-left:0}
+.order .oh b{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.pn{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.ds{font-size:13.5px;color:var(--mute);opacity:1}
+.sub{color:var(--mute)}
+.qt{color:var(--ink);font-weight:800;font-size:17px}
+.sbar{gap:10px}
+#q,#dq{border:1px solid var(--line);border-radius:999px;padding:14px 20px;box-shadow:var(--shadow);font-size:16px;background:#fff;color:var(--ink)}
+#scan,#dscan{border-radius:999px;background:var(--acc);color:#fff;padding:0 20px;font-weight:700}
+.chips{padding:12px 0}
+.chip{border-radius:999px;border:1px solid var(--line);background:#fff;padding:9px 16px;font-weight:600;color:var(--ink);min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.add{border-radius:999px;background:var(--acc);color:#fff;font-weight:700;min-height:42px;padding:0 18px}
+.add:disabled{background:#e4e4e4;color:#9a9a9a;opacity:1}
+.ghost{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;font-weight:700;min-height:42px;padding:0 16px;cursor:pointer}
+.pair{display:flex;gap:8px;flex:none}
+.send,.act{border-radius:12px;background:var(--acc);color:#fff;font-weight:800;min-height:50px;letter-spacing:-.01em}
+.act{margin-top:12px;width:100%}
+.step button{border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.qin{border-radius:12px;border:1px solid var(--line);background:#fff}
+.st{border:0;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.01em}
+.s-Pending{background:#FFF1E0;color:#B25E09}
+.s-Picking{background:#E6F0FF;color:#0B57D0}
+.s-Delivered{background:#E4F5EA;color:#137333}
+.urg{background:#FDE7E9;color:#C0182B;border-radius:999px;padding:3px 10px;font-weight:800}
+.vo{background:var(--soft);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;color:var(--mute)}
+.sec{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:18px 0 10px}
+nav{background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(0,0,0,.04)}
+nav button{color:var(--mute);font-weight:600;font-size:11.5px;gap:3px}
+nav button[aria-selected="true"]{color:var(--acc);box-shadow:none;font-weight:800}
+.badge{background:#E31C5F;font-weight:800}
+#cartbar{border-radius:16px;background:var(--acc);color:#fff;box-shadow:0 8px 24px rgba(11,45,107,.35);font-weight:800}
+#sheet>div,#pindlg>div{border-radius:24px 24px 0 0}
+.field select,.field input{border-radius:12px;background:#fff;border:1px solid #c9c9c9}
+.rmk,.sr{border-radius:10px;background:#fff}
+.seg{background:var(--soft);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;border-radius:999px;min-height:40px;font-weight:700;color:var(--mute);background:transparent}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:var(--shadow);border:0}
+#auth{background:#fff}
+#auth .card{border:0;border-top:0;border-radius:24px;box-shadow:var(--shadow);padding:26px}
+#auth h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.toast{border-radius:999px;background:#222;padding:12px 20px;font-weight:600}
+#lockbar{background:#FFF4E5;color:#7a4a00;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.4}
+.locked nav,.locked #cartbar{display:none!important}
+.locked .add,.locked .step,.locked .rmk{display:none!important}
 </style>
 </head>
 <body>
 <header><span id="title">Request materials</span><span class="who"><span id="who"></span><button class="x" id="logout">Log out</button></span></header>
 <main id="orderView" class="wrap">
+  <div id="lockbar" class="hide"><b>Waiting for admin approval.</b> You can look at the materials, but you cannot order or pick until an admin approves your account. Pull down to check again.</div>
   <div class="sbar"><input id="q" type="search" placeholder="Search material or part number" aria-label="Search materials" enterkeyhint="search"><button id="scan" aria-label="Scan barcode">Scan</button></div>
   <div class="chips" id="chips"></div>
   <div id="list"></div>
@@ -155,7 +214,7 @@ html,body{overscroll-behavior-y:contain}
   <button id="t-queue" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></svg><span><span id="qlabel">Queue</span><span class="badge hide" id="badge">0</span></span></button>
   
   <button id="t-dict" class="hide" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6M9 11h6"/></svg><span>Parts</span></button>
-  <button id="t-users" class="hide" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 0 1 0 6M22 20c0-3-2-5-4-5.6"/></svg><span>Users</span></button>
+  <button id="t-users" class="hide" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 0 1 0 6M22 20c0-3-2-5-4-5.6"/></svg><span>Users<span class="badge hide" id="ubadge">0</span></span></button>
 </nav>
 <div id="sheet" class="hide"><div role="dialog" aria-label="Request ticket">
   <div class="sh"><h2>Your request</h2><button class="x" id="close">Close</button></div>
@@ -234,8 +293,8 @@ function roleLabel(r){return r==="operator"?"MH Production":r==="store"?"MH Stag
 function areaLabel(a){return a==="centralize"?"MH Centralize":"MH Staging"}
 function isStaff(){return !!me&&(me.role==="store"||me.role==="centralize")}
 function matCtl(s){var ok=me&&(me.role==="admin"||(me.role==="store"&&s.area==="staging")||(me.role==="centralize"&&s.area==="centralize"));if(!ok)return"";
- var o=["","Out of stock","Not available"];if(s.remark&&o.indexOf(s.remark)<0)o.push(s.remark);
- return '<select class="sr" data-mr="'+esc(s.sku)+'" aria-label="Material status">'+o.map(function(x){return '<option value="'+esc(x)+'"'+(x===(s.remark||"")?' selected':'')+'>'+(x?esc(x):"Available")+'</option>'}).join("")+'</select>'}
+ var cur=isOut(s)?"Not available":(s.remark||""),o=["","Not available"];if(cur&&o.indexOf(cur)<0)o.push(cur);
+ return '<select class="sr" data-mr="'+esc(s.sku)+'" aria-label="Material status">'+o.map(function(x){return '<option value="'+esc(x)+'"'+(x===cur?' selected':'')+'>'+(x?esc(x):"Available")+'</option>'}).join("")+'</select>'}
 function renderDict(){var q=$("dq").value.trim().toLowerCase(),el=$("dlist");
  if(!q){el.innerHTML='<p class="empty">Type or scan a part number to see its description.</p>';return}
  var m=stock.filter(function(s){return String(s.sku).toLowerCase().indexOf(q)>-1||String(s.name||"").toLowerCase().indexOf(q)>-1});
@@ -244,21 +303,29 @@ function renderDict(){var q=$("dq").value.trim().toLowerCase(),el=$("dlist");
 var rp=null;
 function renderUsers(){if(!me||me.role!=="admin")return;
  if(rp&&document.activeElement&&document.activeElement.id==="rp-pin")return;
- $("ulist").innerHTML=users.length?users.map(function(u){return '<div class="item"><div class="info"><b>'+esc(u.name)+'</b><span class="sub">'+roleLabel(u.role)+'</span></div>'+
-  (rp===u.id?'<div class="step"><input class="qin" id="rp-pin" type="password" inputmode="numeric" maxlength="6" placeholder="6 digits" aria-label="New PIN"><button data-rps="'+esc(u.id)+'" aria-label="Save">✓</button><button data-rpc="1" aria-label="Cancel">✕</button></div>':'<button class="add" data-rp="'+esc(u.id)+'">Reset PIN</button>')+'</div>'}).join(""):'<p class="empty">No users yet.</p>'}
+ var pend=users.filter(function(u){return u.approved===false}),rest=users.filter(function(u){return u.approved!==false});
+ $("ubadge").textContent=pend.length;$("ubadge").classList.toggle("hide",!pend.length);
+ var h=pend.length?'<h3 class="sec">Waiting for approval ('+pend.length+')</h3>'+pend.map(function(u){return '<div class="item"><div class="info"><b>'+esc(u.name)+'</b><span class="sub">'+roleLabel(u.role)+' · new account</span></div><div class="pair"><button class="add" data-ap="'+esc(u.id)+'">Approve</button><button class="ghost" data-rj="'+esc(u.id)+'">Reject</button></div></div>'}).join(""):"";
+ h+=rest.length?(pend.length?'<h3 class="sec">Users</h3>':'')+rest.map(function(u){return '<div class="item"><div class="info"><b>'+esc(u.name)+'</b><span class="sub">'+roleLabel(u.role)+'</span></div>'+
+  (rp===u.id?'<div class="step"><input class="qin" id="rp-pin" type="password" inputmode="numeric" maxlength="6" placeholder="6 digits" aria-label="New PIN"><button data-rps="'+esc(u.id)+'" aria-label="Save">✓</button><button data-rpc="1" aria-label="Cancel">✕</button></div>':'<button class="add" data-rp="'+esc(u.id)+'">Reset PIN</button>')+'</div>'}).join(""):(pend.length?"":'<p class="empty">No users yet.</p>');
+ $("ulist").innerHTML=h}
 document.addEventListener("click",function(e){var d=e.target.dataset;if(!d)return;
  if(d.rp){rp=d.rp;renderUsers();var i=$("rp-pin");if(i)i.focus()}
  else if(d.rpc){rp=null;renderUsers()}
+ else if(d.ap||d.rj){var uid=d.ap||d.rj,nm=(users.filter(function(u){return u.id===uid})[0]||{}).name||"";
+  sb.rpc(d.ap?"approve_user":"reject_user",{p_user:uid}).then(function(r){if(r.error)toast("Could not save: "+r.error.message,6000);else{toast(nm+(d.ap?" approved":" rejected"));sync()}})}
  else if(d.rps){var pin=($("rp-pin")||{}).value||"";if(!/^\d{6}$/.test(pin)){toast("PIN must be 6 digits.");return}
   toast("Resetting PIN…");
   sb.functions.invoke("reset-pin",{body:{user_id:d.rps,new_pin:pin}}).then(function(r){
    if(!r.error){rp=null;renderUsers();toast("PIN reset. Tell the user their new PIN.",5000);return}
    var c=r.error.context;return(c&&c.json?c.json().then(function(j){return j.error},function(){return null}):Promise.resolve(null)).then(function(m){toast("Could not reset PIN: "+(m||r.error.message),7000)})})}});
-function itemRows(o){var rows=function(items){return items.map(function(i){
- var sr=i.staffRemark||"",ctl="";
- if(isStaff()&&o.status!=="Delivered"&&i.id)ctl='<select class="sr" data-sr="'+i.id+'" aria-label="Item status"><option value="">Available</option>'+["Out of stock","Not available","Partial stock"].map(function(x){return '<option'+(x===sr?' selected':'')+'>'+x+'</option>'}).join("")+'</select>';
- return '<div class="ln"><div><span class="pn">'+esc(i.sku)+'</span>'+(i.remark?'<span class="rm">Remark: '+esc(i.remark)+'</span>':'')+(sr&&!ctl?'<span class="remark">'+esc(sr)+'</span>':'')+'</div><div class="qt">'+Number(i.n).toLocaleString()+' '+esc(i.unit)+'</div></div>'+(ctl?'<div class="srw">'+ctl+'</div>':'')}).join("")};
- if(isStaff()||!o.areas||!Object.keys(o.areas).length)return rows(o.items);
+function itemRows(o){var my=me&&me.role==="store"?"staging":me&&me.role==="centralize"?"centralize":null;
+ var rows=function(items){return items.map(function(i){
+  var sr=i.staffRemark||"";if(/out of stock/i.test(sr))sr="Not available";
+  var ctl="";
+  if(my&&i.area===my&&o.status!=="Delivered"&&i.id)ctl='<select class="sr" data-sr="'+i.id+'" aria-label="Item status"><option value="">Available</option><option'+(sr==="Not available"?' selected':'')+'>Not available</option>'+(sr&&sr!=="Not available"?'<option selected>'+esc(sr)+'</option>':'')+'</select>';
+  return '<div class="ln"><div><span class="pn">'+esc(i.sku)+'</span>'+(i.remark?'<span class="rm">Remark: '+esc(i.remark)+'</span>':'')+(sr&&!ctl?'<span class="remark">'+esc(sr)+'</span>':'')+'</div><div class="qt">'+Number(i.n).toLocaleString()+' '+esc(i.unit)+'</div></div>'+(ctl?'<div class="srw">'+ctl+'</div>':'')}).join("")};
+ if((me&&me.role==="centralize")||!o.areas||!Object.keys(o.areas).length)return rows(o.items);
  return Object.keys(o.areas).sort().map(function(a){var st=o.areas[a];return '<div class="ah"><b>'+areaLabel(a)+'</b>'+(st.by?'<span class="sub">'+esc(st.by)+'</span>':'')+'<span class="st s-'+st.status+'">'+st.status+'</span></div>'+rows(o.items.filter(function(i){return i.area===a}))}).join("")}
 var qtab="open";
 function ymd(d){var p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
@@ -275,12 +342,12 @@ function renderOrders(){renderUsers();renderDict();
   var mine=!!me&&me.role==="operator";var list=mine?orders.filter(function(o){return o.uid===me.id}):orders;var openL=list.filter(function(o){return o.status!=="Delivered"}),doneL=list.filter(function(o){return o.status==="Delivered"}),open=openL.length,f=$("d-from").value,t=$("d-to").value;
   var shown=qtab==="open"?openL:doneL.filter(function(o){var d=String(o.time||"").slice(0,10);return !/^\d{4}-\d{2}-\d{2}$/.test(d)||((!f||d>=f)&&(!t||d<=t))});
   $("qt-open").textContent="In progress ("+open+")";$("dcount").textContent=shown.length+(shown.length===1?" completed request":" completed requests");
-  $("badge").textContent=open;$("badge").classList.toggle("hide",!open);
+  var nb=openL.filter(function(o){return o.act!==false}).length;$("badge").textContent=nb;$("badge").classList.toggle("hide",!nb);
   var next=(me&&isStaff())?{Pending:"Start picking",Picking:"Mark delivered"}:{Pending:"Cancel request"};
   $("orders").innerHTML=shown.length?shown.slice().reverse().map(function(o){
-    return '<div class="order o-'+o.status+(o.urgent?' urgent':'')+'"><div class="oh"><b>#'+o.id+' · '+o.line+'</b><span class="st s-'+o.status+'">'+o.status+'</span></div><div class="sub">'+(fmtTime(o.time)?fmtTime(o.time)+' - ':'')+'Order from '+(o.who||"unknown")+(o.by?'&nbsp;&nbsp;handled by '+o.by:'')+(o.urgent?'&nbsp;&nbsp;<b class="urg">URGENT</b>':'')+'</div>'+
+    return '<div class="order o-'+o.status+(o.urgent?' urgent':'')+'"><div class="oh"><b>#'+o.id+' · '+o.line+'</b><span class="st s-'+o.status+'">'+o.status+'</span></div><div class="sub">'+(fmtTime(o.time)?fmtTime(o.time)+' - ':'')+'Order from '+(o.who||"unknown")+(o.by?'&nbsp;&nbsp;handled by '+o.by:'')+(o.urgent?'&nbsp;&nbsp;<b class="urg">URGENT</b>':'')+(o.act===false?'&nbsp;&nbsp;<span class="vo">View only</span>':'')+'</div>'+
     itemRows(o)+(o.note?'<div class="sub">Note: '+o.note.replace(/</g,"&lt;")+'</div>':'')+
-    (next[o.status]?'<button class="act" data-o="'+o.id+'">'+next[o.status]+'</button>':'')+'</div>'}).join(""):'<p class="empty">'+(qtab==="open"?"No requests in progress.":"No completed requests for these dates.")+'</p>';
+    (next[o.status]&&o.act!==false?'<button class="act" data-o="'+o.id+'">'+next[o.status]+'</button>':'')+'</div>'}).join(""):'<p class="empty">'+(qtab==="open"?"No requests in progress.":"No completed requests for these dates.")+'</p>';
 }
 function all(){renderList();renderCart();renderOrders();save()}
 function change(k,d){var s=find(k),v=(cart[k]||0)+d;
@@ -355,7 +422,7 @@ function fetchOrders(){return sb.from("orders").select("*,order_items(*),order_a
  var mine=me&&me.role==="store"?"staging":me&&me.role==="centralize"?"centralize":null;
  return r.data.reverse().map(function(o){var ar={};(o.order_areas||[]).forEach(function(a){ar[a.area]={status:a.status,by:a.handled_by_name}});
   var st=mine&&ar[mine]?ar[mine].status:o.status,by=mine&&ar[mine]?ar[mine].by:null;
-  return{id:o.id,time:stamp(new Date(o.created_at)),line:o.line,who:o.requested_by_name,urgent:o.urgent,note:o.note,status:st,by:by,uid:o.requested_by,areas:ar,items:(o.order_items||[]).map(function(i){return{id:i.id,sku:i.part_number,name:i.description,unit:i.unit,n:Number(i.qty),area:i.area,remark:i.remark,staffRemark:i.staff_remark}})}})})}
+  return{id:o.id,time:stamp(new Date(o.created_at)),line:o.line,who:o.requested_by_name,urgent:o.urgent,note:o.note,status:st,by:by,uid:o.requested_by,areas:ar,act:(!mine||!!ar[mine]),items:(o.order_items||[]).map(function(i){return{id:i.id,sku:i.part_number,name:i.description,unit:i.unit,n:Number(i.qty),area:i.area,remark:i.remark,staffRemark:i.staff_remark}})}})})}
 function api(b){
  var done=function(r,extra){if(r.error)return{ok:false,error:r.error.message};var id=[].concat(extra||[]).join(", #");return fetchOrders().then(function(l){return{ok:true,id:id,orders:l}}).catch(function(){return{ok:true,id:id}})};
  if(b.action==="order"){var o=b.order;
@@ -369,7 +436,7 @@ function loadSB(){return new Promise(function(res,rej){if(window.supabase)return
   sc.onload=function(){if(window.supabase)res();else next()};sc.onerror=next;document.head.appendChild(sc)})()})}
 function loadProfile(){return sb.auth.getSession().then(function(r){var ss=r.data&&r.data.session;if(!ss)return null;
  return sb.from("profiles").select("*").eq("id",ss.user.id).single().then(function(p){var d=p.data;if(p.error&&!d)throw new Error("Profile: "+p.error.message);
-  if(!d||!d.active){sb.auth.signOut();return null}return{id:d.id,name:d.name,role:d.role,line:""}})})}
+  if(!d||!d.active){sb.auth.signOut();return null}return{id:d.id,name:d.name,role:d.role,line:"",approved:d.approved!==false}})})}
 function checkSB(base){return fetch(base+"/auth/v1/settings",{headers:{apikey:SB_KEY}}).then(function(r){if(r.status===401||r.status===403)throw new Error("key");return r.json()}).then(function(j){
  var e=$("autherr");
  if(j.disable_signup)e.textContent="Sign-ups are disabled in Supabase (Authentication settings).";
@@ -384,11 +451,12 @@ function startSB(){return loadSB().then(function(){
  var ss=r.data&&r.data.session,cp=null;try{cp=JSON.parse(localStorage.getItem(KEY+"-profile")||"null")}catch(e){}
  if(!ss)return;
  if(cp&&cp.id===ss.user.id)enter(cp);
- return loadProfile().then(function(u){if(u){if(!cp||cp.role!==u.role||cp.name!==u.name)enter(u)}else if(cp)$("logout").onclick()})
+ return loadProfile().then(function(u){if(u){if(!cp||cp.role!==u.role||cp.name!==u.name||cp.approved!==u.approved)enter(u)}else if(cp)$("logout").onclick()})
   .catch(function(e){if(!cp)$("autherr").textContent=String(e&&e.message||e)})})}
 function sync(){if(!sb||!me)return Promise.resolve();
+ if(me.approved===false)loadProfile().then(function(u){if(u&&u.approved){toast("Your account has been approved",5000);enter(u)}}).catch(function(){});
  return Promise.all([sb.from("materials").select("*").eq("active",true).order("part_number"),sb.from("lines").select("name").eq("active",true).order("name"),fetchOrders(),
-  me.role==="admin"?sb.from("profiles").select("id,name,role,active").eq("active",true).order("name"):Promise.resolve(null)]).then(function(a){
+  me.role==="admin"?sb.from("profiles").select("id,name,role,active,approved").eq("active",true).order("name"):Promise.resolve(null)]).then(function(a){
   if(a[0].error||a[1].error)throw (a[0].error||a[1].error);sync.last="";
   stock=a[0].data.map(function(m){return{sku:m.part_number,name:m.description,cat:m.type,unit:m.unit,remark:m.remark,area:m.area}});
   locs=a[1].data.map(function(l){return l.name});
@@ -488,14 +556,14 @@ function regPush(){var PN=plug("PushNotifications");if(!PN||!sb)return;
    PN.addListener("pushNotificationReceived",function(){sync()})}
   PN.requestPermissions().then(function(r){if(r.receive==="granted")PN.register();else toast("Allow notifications for this app in Android settings to get alerts.",8000)}).catch(function(e){toast("Alerts error: "+String(e&&e.message||e),8000)})
  }catch(e){toast("Alerts error: "+String(e&&e.message||e),8000)}}
-function enter(u){try{localStorage.setItem(KEY+"-profile",JSON.stringify({id:u.id,name:u.name,role:u.role,line:""}))}catch(e){}me=u;try{localStorage.setItem(KEY+"-me",u.id)}catch(e){}
+function enter(u){try{localStorage.setItem(KEY+"-profile",JSON.stringify({id:u.id,name:u.name,role:u.role,line:"",approved:u.approved!==false}))}catch(e){}me=u;try{localStorage.setItem(KEY+"-me",u.id)}catch(e){}
  $("auth").classList.add("hide");$("pin").value="";cart={};
- var op=u.role==="operator";
+ var op=u.role==="operator",ok=u.approved!==false;document.body.classList.toggle("locked",!ok);$("lockbar").classList.toggle("hide",ok);
  $("who").textContent=u.name+" · "+roleLabel(u.role);
  $("t-order").classList.toggle("hide",!op);
  $("qlabel").textContent=op?"My requests":u.role==="admin"?"All requests":"Transfer queue";$("t-users").classList.toggle("hide",u.role!=="admin");$("t-dict").classList.toggle("hide",u.role==="operator");
  
- setQ("open");show(!op);all();primed=false;sync();regPush()}
+ setQ("open");show(ok?!op:false);if(!ok)$("title").textContent="Browse materials";all();primed=false;sync();if(ok)regPush()}
 $("logout").onclick=function(){try{localStorage.removeItem(KEY+"-profile")}catch(e){}if(sb){var tk=regPush.tok;regPush.tok=null;Promise.resolve(tk?sb.rpc("unregister_device",{p_token:tk}):0).then(function(){sb.auth.signOut()},function(){sb.auth.signOut()})}primed=false;orders=[];me=null;try{localStorage.removeItem(KEY+"-me")}catch(e){}
  $("auth").classList.remove("hide");$("sheet").classList.add("hide");$("uname").value="";setMode("login")};
 var sid=null;try{sid=localStorage.getItem(KEY+"-me")}catch(e){}
